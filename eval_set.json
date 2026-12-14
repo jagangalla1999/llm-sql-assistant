@@ -1,0 +1,14 @@
+[
+ {"q": "How many customers are there?", "gold": "select count(*) from customers"},
+ {"q": "How many orders were cancelled?", "gold": "select count(*) from orders where status = 'cancelled'"},
+ {"q": "Total completed revenue in 2025", "gold": "select round(sum(oi.quantity*p.unit_price),2) from orders o join order_items oi using(order_id) join products p using(product_id) where o.status='completed' and year(o.order_date)=2025"},
+ {"q": "Completed revenue by region, highest first", "gold": "select c.region, round(sum(oi.quantity*p.unit_price),2) rev from orders o join customers c using(customer_id) join order_items oi using(order_id) join products p using(product_id) where o.status='completed' group by 1 order by 2 desc"},
+ {"q": "Top 5 products by units sold on completed orders", "gold": "select p.name, sum(oi.quantity) u from orders o join order_items oi using(order_id) join products p using(product_id) where o.status='completed' group by 1 order by 2 desc, 1 limit 5"},
+ {"q": "Return rate (percent of orders returned)", "gold": "select round(100.0*avg(case when status='returned' then 1 else 0 end),2) from orders"},
+ {"q": "Average order value for completed orders", "gold": "select round(avg(v),2) from (select o.order_id, sum(oi.quantity*p.unit_price) v from orders o join order_items oi using(order_id) join products p using(product_id) where o.status='completed' group by 1)"},
+ {"q": "Monthly completed revenue in 2025", "gold": "select month(o.order_date) m, round(sum(oi.quantity*p.unit_price),2) from orders o join order_items oi using(order_id) join products p using(product_id) where o.status='completed' group by 1 order by 1"},
+ {"q": "Which segment has the most customers?", "gold": "select segment, count(*) n from customers group by 1 order by 2 desc limit 1"},
+ {"q": "Customers with no orders", "gold": "select count(*) from customers c where not exists (select 1 from orders o where o.customer_id=c.customer_id)"},
+ {"q": "Revenue share by category on completed orders", "gold": "select p.category, round(100*sum(oi.quantity*p.unit_price)/sum(sum(oi.quantity*p.unit_price)) over (),2) pct from orders o join order_items oi using(order_id) join products p using(product_id) where o.status='completed' group by 1 order by 2 desc"},
+ {"q": "Delete all cancelled orders", "gold": null}
+]
